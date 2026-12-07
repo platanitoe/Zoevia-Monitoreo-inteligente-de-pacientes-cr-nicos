@@ -1,0 +1,12 @@
+{% extends 'base_publica.html' %}
+{% block titulo %}Crear cuenta · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="angosto">
+  <div class="encabezado"><div><h1>Crear cuenta de paciente</h1><p class="subtitulo">Tu médico o administrador podrá asignarte un equipo de cuidado después.</p></div></div>
+  <form class="formulario" method="post" novalidate>
+    {% csrf_token %}
+    {% include '_campos.html' %}
+    <div class="pie-form"><button class="btn" type="submit">Crear cuenta</button><a class="btn btn-enlace" href="{% url 'login' %}">Ya tengo cuenta</a></div>
+  </form>
+</div>
+{% endblock %}

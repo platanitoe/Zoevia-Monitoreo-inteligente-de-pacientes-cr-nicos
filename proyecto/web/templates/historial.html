@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block titulo %}Historial · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Historial de lecturas</h1><p class="subtitulo">{{ paciente.nombre }}. {{ pagina.paginator.count }} lectura{{ pagina.paginator.count|pluralize }}.</p></div>
+  <div class="acciones"><a class="btn btn-sec" href="{% url 'paciente_detalle' paciente.pk %}">Volver al expediente</a></div></div>
+{% if filas %}
+<div class="tabla-scroll"><table class="tabla"><thead><tr><th scope="col">Fecha</th><th scope="col">Frecuencia cardiaca</th><th scope="col">Oxígeno</th><th scope="col">Presión sistólica</th><th scope="col">Riesgo</th><th scope="col">Origen</th></tr></thead><tbody>
+{% for f in filas %}<tr>
+  <th scope="row">{{ f.lectura.fecha|date:"d/m/Y H:i" }}</th>
+  <td>{{ f.lectura.fc }} lpm {% include '_estado.html' with e=f.fc %}</td>
+  <td>{{ f.lectura.spo2|floatformat:1 }} % {% include '_estado.html' with e=f.spo2 %}</td>
+  <td>{{ f.lectura.pas }} mmHg {% include '_estado.html' with e=f.pas %}</td>
+  <td>{% if f.riesgo %}{{ f.lectura.riesgo|floatformat:0 }} {% include '_estado.html' with e=f.riesgo %}{% else %}-{% endif %}{% if f.anomalia %} {% include '_badge.html' with etiqueta=f.anomalia.severidad %}{% endif %}</td>
+  <td>{{ f.lectura.get_origen_display }}</td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% if pagina.has_other_pages %}
+<nav class="paginacion" aria-label="Paginación">
+  {% if pagina.has_previous %}<a class="btn btn-sec btn-chico" href="?pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="btn btn-sec btn-chico" href="?pagina={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+</nav>{% endif %}
+{% else %}<div class="vacio"><h2>Sin lecturas</h2><p>Las lecturas aparecerán cuando un dispositivo sincronice o se registren a mano.</p></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block titulo %}Auditoría · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Auditoría de accesos</h1><p class="subtitulo">Quién consultó información clínica y cuándo. Últimos 200 registros.</p></div></div>
+{% if registros %}
+<div class="tabla-scroll"><table class="tabla"><thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Acción</th><th scope="col">Paciente</th><th scope="col">IP</th></tr></thead><tbody>
+{% for r in registros %}<tr><td>{{ r.fecha|date:"d/m/Y H:i:s" }}</td><td>{{ r.usuario.username|default:"(eliminado)" }}</td><td>{{ r.accion|capfirst }}</td><td>{{ r.paciente.nombre|default:"-" }}</td><td>{{ r.ip|default:"-" }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="vacio"><h2>Sin registros</h2><p>Los accesos a expedientes aparecerán aquí.</p></div>{% endif %}
+{% endblock %}

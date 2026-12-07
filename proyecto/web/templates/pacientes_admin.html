@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titulo %}Equipos de cuidado · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Equipos de cuidado</h1><p class="subtitulo">Asigna médico y cuidadores a cada paciente.</p></div></div>
+{% if pacientes %}
+<div class="tabla-scroll"><table class="tabla"><thead><tr><th scope="col">Paciente</th><th scope="col">Médico</th><th scope="col">Cuidadores</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody>
+{% for p in pacientes %}<tr>
+  <th scope="row">{{ p.nombre }}</th>
+  <td>{% if p.medico %}{{ p.medico.get_full_name|default:p.medico.username }}{% else %}<span class="estado estado-medio">Sin asignar</span>{% endif %}</td>
+  <td>{% for c in p.cuidadores.all %}{{ c.get_full_name|default:c.username }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="tenue">Ninguno</span>{% endfor %}</td>
+  <td><a class="btn btn-sec btn-chico" href="{% url 'equipo' p.pk %}">Editar equipo</a></td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="vacio"><h2>Aún no hay pacientes</h2><p>Crea una cuenta de paciente para asignarle un equipo.</p></div>{% endif %}
+{% endblock %}

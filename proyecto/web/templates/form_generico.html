@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ titulo }} · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="angosto">
+  <div class="encabezado">
+    <div>
+      <h1>{{ titulo }}</h1>
+      {% if ayuda %}<p class="subtitulo">{{ ayuda }}</p>{% endif %}
+    </div>
+  </div>
+  <form class="formulario" method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} novalidate>
+    {% csrf_token %}
+    {% include '_campos.html' %}
+    <div class="pie-form">
+      <button type="submit" class="btn">{{ boton|default:"Guardar" }}</button>
+      {% if volver_pk %}<a class="btn btn-enlace" href="{% url volver volver_pk %}">Cancelar</a>
+      {% elif volver %}<a class="btn btn-enlace" href="{% url volver %}">Cancelar</a>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

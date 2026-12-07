@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block titulo %}Pacientes · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Pacientes</h1>
+  <p class="subtitulo">{% if pendientes_total %}{{ pendientes_total }} alerta{{ pendientes_total|pluralize }} pendiente{{ pendientes_total|pluralize }}. Los casos más urgentes van primero.{% else %}Sin alertas pendientes.{% endif %}</p></div></div>
+{% if filas %}
+<div class="tabla-scroll"><table class="tabla">
+  <caption class="sr-only">Pacientes ordenados por urgencia</caption>
+  <thead><tr><th scope="col">Paciente</th><th scope="col">Frecuencia cardiaca</th><th scope="col">Oxígeno</th><th scope="col">Presión sistólica</th><th scope="col">Riesgo</th><th scope="col">Alertas</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+  <tbody>
+  {% for f in filas %}
+    <tr>
+      <th scope="row"><a href="{% url 'paciente_detalle' f.paciente.pk %}">{{ f.paciente.nombre }}</a>{% if f.paciente.enfermedad_cronica %}<div class="tenue">{{ f.paciente.enfermedad_cronica }}</div>{% endif %}</th>
+      {% if f.ultima %}
+      <td>{{ f.ultima.fc }} lpm {% include '_estado.html' with e=f.estado_fc %}</td>
+      <td>{{ f.ultima.spo2|floatformat:1 }} % {% include '_estado.html' with e=f.estado_spo2 %}</td>
+      <td>{{ f.ultima.pas }} mmHg {% include '_estado.html' with e=f.estado_pas %}</td>
+      <td>{% include '_estado.html' with e=f.estado_riesgo %}</td>
+      {% else %}<td colspan="4" class="tenue">Sin lecturas todavía</td>{% endif %}
+      <td>{% if f.pendientes %}<span class="estado estado-medio">{{ f.pendientes }} pendiente{{ f.pendientes|pluralize }}</span>{% else %}<span class="tenue">Ninguna</span>{% endif %}</td>
+      <td><a class="btn btn-sec btn-chico" href="{% url 'paciente_detalle' f.paciente.pk %}">Abrir</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="vacio"><h2>Aún no tienes pacientes asignados</h2><p>Cuando el administrador te asigne pacientes aparecerán aquí.</p></div>
+{% endif %}
+{% endblock %}

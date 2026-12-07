@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  {% include '_head.html' %}
+  <title>{% block titulo %}{{ NOMBRE_PROYECTO }}{% endblock %}</title>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <div class="cabecera-in">
+      <a class="marca" href="{% url 'inicio' %}">{% include '_marca.html' %}{{ NOMBRE_PROYECTO }}</a>
+      {% block acceso %}<div class="cabecera-der"><a class="btn btn-sec btn-chico" href="{% url 'login' %}">Iniciar sesión</a></div>{% endblock %}
+    </div>
+  </header>
+  <main id="contenido">
+    {% if messages %}<div class="avisos" role="status">{% for m in messages %}<div class="aviso aviso-{{ m.level_tag }}"><p>{{ m }}</p><button type="button">Cerrar</button></div>{% endfor %}</div>{% endif %}
+    {% block caja %}<div class="registro-caja">{% block contenido %}{% endblock %}</div>{% endblock %}
+  </main>
+</body>
+</html>

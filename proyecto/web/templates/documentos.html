@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block titulo %}Documentos · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Documentos</h1><p class="subtitulo">{{ paciente.nombre }}. PDF, PNG o JPG.</p></div>
+  <div class="acciones">{% if puede_subir %}<a class="btn" href="{% url 'documento_subir' paciente.pk %}">Subir documento</a>{% endif %}<a class="btn btn-sec" href="{% url 'paciente_detalle' paciente.pk %}">Volver al expediente</a></div></div>
+{% if documentos %}
+<div class="tabla-scroll"><table class="tabla"><thead><tr><th scope="col">Archivo</th><th scope="col">Tipo</th><th scope="col">Subido</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody>
+{% for d in documentos %}<tr><th scope="row">{{ d.nombre_original|default:d.archivo.name }}</th><td>{{ d.get_tipo_display }}</td><td>{{ d.fecha_subida|date:"d/m/Y H:i" }}{% if d.subido_por %}<div class="tenue">{{ d.subido_por.get_full_name|default:d.subido_por.username }}</div>{% endif %}</td><td><a class="btn btn-sec btn-chico" href="{% url 'documento_descargar' d.pk %}">Descargar</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="vacio"><h2>Sin documentos</h2><p>Sube resultados de laboratorio, recetas o estudios para que tu equipo los consulte.</p>{% if puede_subir %}<a class="btn" href="{% url 'documento_subir' paciente.pk %}">Subir documento</a>{% endif %}</div>{% endif %}
+{% endblock %}

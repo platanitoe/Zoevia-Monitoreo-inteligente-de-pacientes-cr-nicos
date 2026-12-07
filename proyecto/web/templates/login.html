@@ -1,0 +1,26 @@
+{% extends 'base_publica.html' %}
+{% block titulo %}Iniciar sesión · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block acceso %}{% endblock %}
+{% block caja %}
+<div class="auth">
+  <aside class="auth-lado papel-ecg">
+    <h1>Qué bueno verte de nuevo.</h1>
+    <p>Entra para revisar tus lecturas y alertas.</p>
+  </aside>
+  <div class="auth-form">
+    <div class="auth-form-in">
+      <h2>Iniciar sesión</h2>
+      {% if error %}<div class="error-form" role="alert">{{ error }}</div>{% endif %}
+      <form class="formulario" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="campo"><label for="usuario">Usuario o correo</label><input id="usuario" name="usuario" autocomplete="username" required autofocus></div>
+        <div class="campo"><label for="password">Contraseña</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+        <div class="campo campo-check"><input id="recordar" name="recordar" type="checkbox"><label for="recordar">Mantener la sesión 8 horas</label></div>
+        <button class="btn btn-bloque" type="submit">Iniciar sesión</button>
+      </form>
+      <p class="auth-pie">¿Aún no tienes cuenta? <a href="{% url 'registro' %}">Crea una como paciente</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

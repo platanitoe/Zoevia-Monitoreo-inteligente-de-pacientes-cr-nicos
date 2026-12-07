@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block titulo %}Usuarios · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Usuarios</h1></div><div class="acciones"><a class="btn" href="{% url 'usuario_nuevo' %}">Nuevo usuario</a></div></div>
+<div class="tabla-scroll"><table class="tabla"><thead><tr><th scope="col">Usuario</th><th scope="col">Nombre</th><th scope="col">Rol</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody>
+{% for u in usuarios %}<tr>
+  <th scope="row">{{ u.username }}{% if u.email %}<div class="tenue">{{ u.email }}</div>{% endif %}</th>
+  <td>{{ u.get_full_name|default:"-" }}</td>
+  <td>{% if u.perfil %}{{ u.perfil.get_rol_display }}{% elif u.is_superuser %}Administrador{% else %}<span class="tenue">Sin rol</span>{% endif %}</td>
+  <td>{% if u.is_active %}<span class="estado estado-ok">Activo</span>{% else %}<span class="estado estado-neutro">Inactivo</span>{% endif %}</td>
+  <td>{% if u.pk != request.user.pk %}<form method="post" action="{% url 'usuario_activar' u.pk %}">{% csrf_token %}<button class="btn btn-sec btn-chico" type="submit">{% if u.is_active %}Desactivar{% else %}Activar{% endif %}</button></form>{% endif %}</td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block contenido %}
+<div class="angosto vacio">
+  <h1>Tu cuenta aún no está lista</h1>
+  <p>No tiene un rol o un expediente asignado. Pide al administrador del sistema que termine de configurarla.</p>
+  <a class="btn btn-sec" href="{% url 'salir' %}">Cerrar sesión</a>
+</div>
+{% endblock %}

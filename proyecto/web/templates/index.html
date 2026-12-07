@@ -1,0 +1,46 @@
+{% extends 'base_publica.html' %}
+{% block titulo %}{{ NOMBRE_PROYECTO }} · Seguimiento continuo de enfermedades crónicas{% endblock %}
+{% block caja %}
+<section class="heroe papel-ecg">
+  <div class="heroe-in">
+    <div class="entrada">
+      <h1>Tu corazón y tu oxígeno, vigilados entre consulta y consulta.</h1>
+      <p>{{ NOMBRE_PROYECTO }} recibe los datos de tu reloj o tensiómetro, detecta cambios que merecen atención y avisa a tu cuidador y a tu médico cuando hace falta.</p>
+      <div class="heroe-cta">
+        <a class="btn" href="{% url 'registro' %}">Crear cuenta de paciente</a>
+        <a class="btn btn-sec" href="{% url 'login' %}">Iniciar sesión</a>
+      </div>
+          {% comment %}
+          {% if MODO_DEMO %}<p class="ejemplo-nota">Modo demostración: usuario <strong>paciente_demo</strong>, contraseña <strong>Demo-Zoevia-2026</strong>.</p>{% endif %}
+           {% endcomment %}
+    </div>
+    <svg class="ecg-hero" viewBox="0 0 600 140" role="img" aria-label="Trazo de electrocardiograma con tres latidos">
+      <path class="ecg-anim" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M0,70 L40,70 Q52,56 64,70 L84,70 L90,77 L99,14 L108,90 L114,70 L132,70 Q152,48 172,70 L200,70 L240,70 Q252,56 264,70 L284,70 L290,77 L299,14 L308,90 L314,70 L332,70 Q352,48 372,70 L400,70 L440,70 Q452,56 464,70 L484,70 L490,77 L499,14 L508,90 L514,70 L532,70 Q552,48 572,70 L600,70"/>
+    </svg>
+  </div>
+</section>
+
+<section class="seccion">
+  <h2>Cómo funciona</h2>
+  <ol class="pasos">
+    <li><strong>Conecta tu dispositivo.</strong> Un reloj, oxímetro o tensiómetro envía sus lecturas de forma segura, o las capturas a mano.</li>
+    <li><strong>El sistema las analiza.</strong> Compara cada lectura con rangos clínicos y con tu propio patrón de los últimos días.</li>
+    <li><strong>Recibes una alerta clara.</strong> Amarilla si conviene vigilar, roja si necesita atención pronto. Con texto y forma, no solo color.</li>
+    <li><strong>Tu equipo responde.</strong> Cuidador y médico ven la alerta, la marcan como atendida y ajustan tu plan.</li>
+  </ol>
+</section>
+
+<section class="seccion">
+  <h2>Quién ve qué</h2>
+  <dl class="roles">
+    <div><dt>Paciente</dt><dd>Ve sus propias lecturas, registra recuperación y síntomas, sube documentos y conecta dispositivos.</dd></div>
+    <div><dt>Cuidador</dt><dd>Sigue a las personas que cuida y atiende sus alertas.</dd></div>
+    <div><dt>Personal médico</dt><dd>Revisa el historial, define el plan de tratamiento y exporta datos en formato FHIR o CSV.</dd></div>
+    <div><dt>Administrador</dt><dd>Gestiona cuentas y equipos. No puede ver datos clínicos.</dd></div>
+  </dl>
+</section>
+
+<div class="aviso-medico"><div class="seccion">
+  <p>{{ NOMBRE_PROYECTO }} apoya el seguimiento, pero no sustituye a tu médico. Ante dolor en el pecho, falta de aire intensa o desmayo, llama a emergencias.</p>
+</div></div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block titulo %}Dispositivos · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Dispositivos</h1><p class="subtitulo">Cada dispositivo usa un token propio para enviar lecturas.</p></div><div class="acciones"><a class="btn" href="{% url 'dispositivo_nuevo' %}">Conectar dispositivo</a></div></div>
+{% if dispositivos %}
+<div class="tabla-scroll"><table class="tabla"><thead><tr><th scope="col">Dispositivo</th><th scope="col">Estado</th><th scope="col">Última sincronización</th><th scope="col">Token</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody>
+{% for d in dispositivos %}<tr><th scope="row">{{ d.nombre }}<div class="tenue">{{ d.get_tipo_display }}</div></th>
+<td>{% if d.estado == 'activo' %}<span class="estado estado-ok">Activo</span>{% else %}<span class="estado estado-neutro">Inactivo</span>{% endif %}</td>
+<td>{{ d.ultima_sincronizacion|date:"d/m/Y H:i"|default:"Nunca" }}</td>
+<td><code>{{ d.token }}</code></td>
+<td><form method="post" action="{% url 'dispositivo_estado' d.pk %}">{% csrf_token %}<button class="btn btn-sec btn-chico" type="submit">{% if d.estado == 'activo' %}Desactivar{% else %}Activar{% endif %}</button></form></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="vacio"><h2>Sin dispositivos</h2><p>Conecta un reloj, oxímetro o tensiómetro para recibir lecturas automáticas.</p></div>{% endif %}
+<section class="bloque">
+  <h2>Enviar lecturas desde tu aplicación</h2>
+  <p>Envía un POST a <code>{{ url_api }}</code> con la cabecera <code>X-Device-Token</code> y un JSON con <code>fc</code>, <code>spo2</code> y <code>pas</code>. Acepta hasta 100 lecturas en <code>lecturas</code>.</p>
+</section>
+{% endblock %}

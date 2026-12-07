@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block titulo %}Inicios de sesión · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Inicios de sesión</h1><p class="subtitulo">Últimos 200 intentos.</p></div>
+  <div class="segmento"><a href="{% url 'intentos_login' %}" {% if not solo_fallidos %}aria-current="true"{% endif %}>Todos</a><a href="?fallidos=1" {% if solo_fallidos %}aria-current="true"{% endif %}>Solo fallidos</a></div></div>
+{% if intentos %}
+<div class="tabla-scroll"><table class="tabla"><thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">IP</th><th scope="col">Resultado</th></tr></thead><tbody>
+{% for i in intentos %}<tr><td>{{ i.fecha|date:"d/m/Y H:i:s" }}</td><td>{{ i.usuario }}</td><td>{{ i.ip|default:"-" }}</td><td>{% if i.exitoso %}<span class="estado estado-ok">Correcto</span>{% elif i.bloqueado %}<span class="estado estado-alto">Bloqueado</span>{% else %}<span class="estado estado-medio">Fallido</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="vacio"><h2>Sin registros</h2><p>No hay intentos que coincidan con el filtro.</p></div>{% endif %}
+{% endblock %}

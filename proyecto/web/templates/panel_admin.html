@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block titulo %}Resumen · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Resumen</h1><p class="subtitulo">Estado de las cuentas y la seguridad. Por privacidad no se muestran datos clínicos.</p></div>
+  <div class="acciones"><a class="btn" href="{% url 'usuario_nuevo' %}">Nuevo usuario</a></div></div>
+<div class="metricas">
+  <div><div class="tenue">Usuarios</div><div class="lectura-valor">{{ total_usuarios }}</div></div>
+  <div><div class="tenue">Dispositivos activos</div><div class="lectura-valor">{{ dispositivos_activos }}</div></div>
+  <div><div class="tenue">Inicios fallidos en 24 h</div><div class="lectura-valor">{{ fallidos_24h }}</div></div>
+  <div><div class="tenue">Por rol</div>{% for nombre, n in por_rol.items %}<div class="fila"><span>{{ nombre }}</span><span>{{ n }}</span></div>{% endfor %}</div>
+</div>
+<section class="bloque">
+  <h2>Intentos de inicio de sesión recientes</h2>
+  {% if recientes %}
+  <div class="tabla-scroll"><table class="tabla"><thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">IP</th><th scope="col">Resultado</th></tr></thead><tbody>
+  {% for i in recientes %}<tr><td>{{ i.fecha|date:"d/m/Y H:i" }}</td><td>{{ i.usuario }}</td><td>{{ i.ip|default:"-" }}</td><td>{% if i.exitoso %}<span class="estado estado-ok">Correcto</span>{% elif i.bloqueado %}<span class="estado estado-alto">Bloqueado</span>{% else %}<span class="estado estado-medio">Fallido</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p><a href="{% url 'intentos_login' %}">Ver todos</a></p>
+  {% else %}<p class="vacio-simple">Aún no hay intentos registrados.</p>{% endif %}
+</section>
+{% endblock %}

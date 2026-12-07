@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block titulo %}Mi cuenta · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Mi cuenta</h1></div></div>
+<div class="dos-col">
+  <section class="bloque">
+    <h2>Datos</h2>
+    <div class="fila"><span>Usuario</span><span>{{ request.user.username }}</span></div>
+    <div class="fila"><span>Nombre</span><span>{{ request.user.get_full_name|default:"Sin registrar" }}</span></div>
+    <div class="fila"><span>Correo</span><span>{{ request.user.email|default:"Sin registrar" }}</span></div>
+  </section>
+  <section class="bloque">
+    <h2>Cambiar contraseña</h2>
+    <form class="formulario" method="post" novalidate>{% csrf_token %}{% include '_campos.html' %}<div class="pie-form"><button class="btn" type="submit">Actualizar contraseña</button></div></form>
+  </section>
+</div>
+{% endblock %}

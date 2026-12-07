@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ paciente.nombre }} · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>{% if es_propio %}Mi salud{% else %}{{ paciente.nombre }}{% endif %}</h1>
+    <p class="subtitulo">{% if paciente.enfermedad_cronica %}{{ paciente.enfermedad_cronica }}{% else %}Sin enfermedad registrada{% endif %}{% if paciente.fecha_nacimiento %} · nacimiento {{ paciente.fecha_nacimiento|date:"d/m/Y" }}{% endif %}</p></div>
+  <div class="acciones">
+    {% if puede_registrar %}<a class="btn" href="{% url 'lectura_nueva' paciente.pk %}">Registrar lectura</a>{% endif %}
+    {% if es_medico %}<a class="btn btn-sec" href="{% url 'plan_nuevo' paciente.pk %}">Nuevo plan</a>{% endif %}
+    <a class="btn btn-sec" href="{% url 'historial' paciente.pk %}">Historial</a>
+    <a class="btn btn-sec" href="{% url 'documentos' paciente.pk %}">Documentos</a>
+    {% if rol != 'paciente' %}<a class="btn btn-sec" href="{% url 'exportar' paciente.pk 'fhir' %}">FHIR</a><a class="btn btn-sec" href="{% url 'exportar' paciente.pk 'csv' %}">CSV</a>{% endif %}
+  </div>
+</div>
+
+<section class="instrumento" aria-label="Signos vitales">
+  {% with u=resumen.ultima %}
+  <div class="lecturas">
+    <div class="lectura"><span class="lectura-nombre">Frecuencia cardiaca</span><span class="lectura-valor">{% if u %}{{ u.fc }}<small>lpm</small>{% else %}-{% endif %}</span><span class="lectura-pie">{% include '_estado.html' with e=resumen.estado_fc %}</span></div>
+    <div class="lectura"><span class="lectura-nombre">Oxígeno en sangre</span><span class="lectura-valor">{% if u %}{{ u.spo2|floatformat:1 }}<small>%</small>{% else %}-{% endif %}</span><span class="lectura-pie">{% include '_estado.html' with e=resumen.estado_spo2 %}</span></div>
+    <div class="lectura"><span class="lectura-nombre">Presión sistólica</span><span class="lectura-valor">{% if u %}{{ u.pas }}<small>mmHg</small>{% else %}-{% endif %}</span><span class="lectura-pie">{% include '_estado.html' with e=resumen.estado_pas %}</span></div>
+    <div class="lectura"><span class="lectura-nombre">Riesgo clínico</span><span class="lectura-valor">{% if resumen.riesgo is not None %}{{ resumen.riesgo }}<small>/100</small>{% else %}-{% endif %}</span>
+      {% if resumen.riesgo is not None %}<div class="medidor" role="img" aria-label="Riesgo {{ resumen.riesgo }} de 100"><div class="medidor-barra"><span></span><span></span><span></span><i class="medidor-marca" style="left:{{ resumen.riesgo }}%"></i></div></div>{% endif %}
+      <span class="lectura-pie">{% include '_estado.html' with e=resumen.estado_riesgo %}</span></div>
+  </div>
+  <p class="lectura-pie" style="padding:0 1.25rem .9rem">{% if u %}Última lectura: {{ u.fecha|date:"d/m/Y H:i" }}{% else %}Aún no hay lecturas.{% endif %}</p>
+  {% endwith %}
+
+  <div class="trazo">
+    <div class="trazo-barra">
+      <div class="segmento" role="tablist" aria-label="Señal">
+        <button type="button" role="tab" data-serie="fc" aria-selected="true">Frecuencia</button>
+        <button type="button" role="tab" data-serie="spo2" aria-selected="false">Oxígeno</button>
+        <button type="button" role="tab" data-serie="pas" aria-selected="false">Presión</button>
+        <button type="button" role="tab" data-serie="riesgo" aria-selected="false">Riesgo</button>
+      </div>
+      <nav class="segmento" aria-label="Rango de tiempo">
+        {% for d, nombre in rangos %}<a href="?dias={{ d }}" {% if d == dias %}aria-current="true"{% endif %}>{{ nombre }}</a>{% endfor %}
+      </nav>
+    </div>
+    <div class="trazo-area">
+      {% if total_lecturas %}
+      <div class="grafica" data-fuente="datos-grafica"><div class="grafica-lienzo"></div><p class="grafica-nota"></p></div>
+      {{ datos|json_script:"datos-grafica" }}
+      {% else %}<p class="vacio-simple">No hay lecturas en este rango.</p>{% endif %}
+    </div>
+  </div>
+</section>
+
+{% if es_propio and MODO_DEMO %}
+<form class="bloque" method="post" action="{% url 'simular_lectura' %}" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center">{% csrf_token %}
+  <span>Demostración: genera una lectura de prueba.</span>
+  <button class="btn btn-sec btn-chico" name="tipo" value="normal" type="submit">Lectura normal</button>
+  <button class="btn btn-sec btn-chico" name="tipo" value="anomala" type="submit">Lectura anómala</button>
+</form>
+{% endif %}
+
+<div class="dos-col">
+  <div>
+    <section class="bloque">
+      <h2>Alertas recientes</h2>
+      {% if alertas %}<ul class="alertas-lista">{% for a in alertas %}<li class="alerta" data-nivel="{{ a.nivel }}" data-atendida="{% if a.estado == 'atendida' %}1{% else %}0{% endif %}"><div><div>{% include '_badge.html' with etiqueta=a.nivel %} {% include '_badge.html' with etiqueta=a.estado %}</div><p>{{ a.mensaje }}</p><p class="alerta-meta">{{ a.fecha|date:"d/m/Y H:i" }}</p></div></li>{% endfor %}</ul><p><a href="{% url 'alertas' %}">Ver todas</a></p>
+      {% else %}<p class="vacio-simple">Sin alertas. Todo marcha dentro de lo esperado.</p>{% endif %}
+    </section>
+    <section class="bloque">
+      <h2>Recomendaciones</h2>
+      {% if recomendaciones %}<ul class="lista">{% for r in recomendaciones %}<li>{{ r.texto }}<div class="tenue">{{ r.fecha|date:"d/m/Y" }}</div></li>{% endfor %}</ul>
+      {% else %}<p class="vacio-simple">Se generarán cuando haya lecturas fuera de rango.</p>{% endif %}
+    </section>
+  </div>
+  <div>
+    <section class="bloque">
+      <h2>Plan de tratamiento</h2>
+      {% if plan %}<p>{{ plan.descripcion|linebreaksbr }}</p>{% if plan.metas %}<p><strong>Metas:</strong> {{ plan.metas|linebreaksbr }}</p>{% endif %}<p class="tenue">Desde {{ plan.inicio|date:"d/m/Y" }}{% if plan.fin %} hasta {{ plan.fin|date:"d/m/Y" }}{% endif %}{% if plan.medico %} · {{ plan.medico.get_full_name|default:plan.medico.username }}{% endif %}</p>
+      {% else %}<p class="vacio-simple">Aún no hay plan registrado.</p>{% endif %}
+    </section>
+    <section class="bloque">
+      <h2>Recuperación muscular</h2>
+      {% if ultima_recuperacion %}<div class="fila"><span>{{ ultima_recuperacion.get_grupo_muscular_display }} · {{ ultima_recuperacion.fecha|date:"d/m" }}</span><span>{% include '_estado.html' with e=estado_recuperacion %}</span></div>
+      <p class="tenue">Dolor {{ ultima_recuperacion.nivel_dolor }}/10 · fatiga {{ ultima_recuperacion.nivel_fatiga }}/10 · sueño {{ ultima_recuperacion.horas_sueno|floatformat:1 }} h</p>
+      {% else %}<p class="vacio-simple">Sin registros.</p>{% endif %}
+      {% if es_propio %}<a class="btn btn-sec btn-chico" href="{% url 'recuperacion_nueva' %}">Registrar recuperación</a>{% endif %}
+    </section>
+    <section class="bloque">
+      <h2>Constancia con las mediciones</h2>
+      <div class="fila"><span>Adherencia</span><span>{% include '_estado.html' with e=estado_adherencia %}</span></div>
+    </section>
+    <section class="bloque">
+      <h2>Síntomas y ánimo</h2>
+      {% if sintomas %}<ul class="lista">{% for s in sintomas %}<li><strong>{{ s.fecha|date:"d/m" }} · {{ s.get_estado_animo_display }}</strong>{% if s.sintomas %}<div>{{ s.sintomas }}</div>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="vacio-simple">Sin registros.</p>{% endif %}
+      {% if es_propio %}<a class="btn btn-sec btn-chico" href="{% url 'sintomas_nuevo' %}">Registrar síntomas</a>{% endif %}
+    </section>
+    <section class="bloque">
+      <h2>Documentos</h2>
+      {% if documentos %}<ul class="lista">{% for d in documentos %}<li><a href="{% url 'documento_descargar' d.pk %}">{{ d.nombre_original|default:d.archivo.name }}</a> <span class="tenue">{{ d.get_tipo_display }}</span></li>{% endfor %}</ul>{% else %}<p class="vacio-simple">Sin documentos.</p>{% endif %}
+    </section>
+    <section class="bloque">
+      <h2>Frecuencia cardiaca de referencia</h2>
+      <div class="referencia"><div><span>Menos de 60 lpm</span><span class="estado estado-medio">Baja</span></div><div><span>60 a 100 lpm</span><span class="estado estado-ok">Normal</span></div><div><span>Más de 100 lpm</span><span class="estado estado-medio">Alta</span></div></div>
+    </section>
+  </div>
+</div>
+{% endblock %}

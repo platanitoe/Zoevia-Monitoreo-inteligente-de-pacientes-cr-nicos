@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block titulo %}Alertas · {{ NOMBRE_PROYECTO }}{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Alertas</h1></div>
+  <div class="segmento"><a href="?estado=pendiente" {% if estado == 'pendiente' %}aria-current="true"{% endif %}>Pendientes</a><a href="?estado=atendida" {% if estado == 'atendida' %}aria-current="true"{% endif %}>Atendidas</a><a href="?estado=todas" {% if estado == 'todas' %}aria-current="true"{% endif %}>Todas</a></div></div>
+{% if alertas %}
+<ul class="alertas-lista">
+{% for a in alertas %}
+  <li class="alerta" data-nivel="{{ a.nivel }}" data-atendida="{% if a.estado == 'atendida' %}1{% else %}0{% endif %}">
+    <div>
+      <div>{% include '_badge.html' with etiqueta=a.nivel %} {% include '_badge.html' with etiqueta=a.estado %}</div>
+      <p>{{ a.mensaje }}</p>
+      <p class="alerta-meta">{% if rol != 'paciente' %}<a href="{% url 'paciente_detalle' a.paciente.pk %}">{{ a.paciente.nombre }}</a> · {% endif %}{{ a.fecha|date:"d/m/Y H:i" }}{% if a.atendida_por %} · atendida por {{ a.atendida_por.get_full_name|default:a.atendida_por.username }}{% endif %}</p>
+    </div>
+    {% if puede_atender and a.estado == 'pendiente' %}
+    <form class="alerta-acc" method="post" action="{% url 'alerta_atender' a.pk %}">{% csrf_token %}<button class="btn btn-ok btn-chico" type="submit">Marcar como atendida</button></form>
+    {% endif %}
+  </li>
+{% endfor %}
+</ul>
+{% else %}<div class="vacio"><h2>{% if estado == 'pendiente' %}Todo en orden{% else %}Sin alertas{% endif %}</h2><p>{% if estado == 'pendiente' %}No hay alertas pendientes.{% else %}No hay alertas en esta vista.{% endif %}</p></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  {% include '_head.html' %}
+  <title>{% block titulo %}{{ NOMBRE_PROYECTO }}{% endblock %}</title>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  {% with u=request.resolver_match.url_name %}
+  <header class="cabecera">
+    <div class="cabecera-in">
+      <a class="marca" href="{% url 'panel' %}">{% include '_marca.html' %}{{ NOMBRE_PROYECTO }}</a>
+      <nav class="nav" id="nav-principal" aria-label="Principal">
+        {% if rol == 'paciente' %}
+          <a href="{% url 'panel' %}" {% if u == 'paciente_detalle' %}aria-current="page"{% endif %}>Mi salud</a>
+          {% if request.user.paciente %}<a href="{% url 'historial' request.user.paciente.pk %}" {% if u == 'historial' %}aria-current="page"{% endif %}>Historial</a>{% endif %}
+          <a href="{% url 'recuperacion_nueva' %}" {% if u == 'recuperacion_nueva' %}aria-current="page"{% endif %}>Recuperación</a>
+          <a href="{% url 'sintomas_nuevo' %}" {% if u == 'sintomas_nuevo' %}aria-current="page"{% endif %}>Síntomas</a>
+          <a href="{% url 'dispositivos' %}" {% if u == 'dispositivos' or u == 'dispositivo_nuevo' %}aria-current="page"{% endif %}>Dispositivos</a>
+          {% if request.user.paciente %}<a href="{% url 'documentos' request.user.paciente.pk %}" {% if u == 'documentos' or u == 'documento_subir' %}aria-current="page"{% endif %}>Documentos</a>{% endif %}
+          <a href="{% url 'alertas' %}" {% if u == 'alertas' %}aria-current="page"{% endif %}>Alertas{% if alertas_pendientes %}<span class="contador" aria-label="{{ alertas_pendientes }} pendientes">{{ alertas_pendientes }}</span>{% endif %}</a>
+        {% elif rol == 'medico' or rol == 'cuidador' %}
+          <a href="{% url 'panel' %}" {% if u == 'panel' or u == 'paciente_detalle' or u == 'historial' %}aria-current="page"{% endif %}>Pacientes</a>
+          <a href="{% url 'alertas' %}" {% if u == 'alertas' %}aria-current="page"{% endif %}>Alertas{% if alertas_pendientes %}<span class="contador" aria-label="{{ alertas_pendientes }} pendientes">{{ alertas_pendientes }}</span>{% endif %}</a>
+        {% elif rol == 'admin' %}
+          <a href="{% url 'panel' %}" {% if u == 'panel' %}aria-current="page"{% endif %}>Resumen</a>
+          <a href="{% url 'usuarios' %}" {% if u == 'usuarios' or u == 'usuario_nuevo' %}aria-current="page"{% endif %}>Usuarios</a>
+          <a href="{% url 'pacientes_admin' %}" {% if u == 'pacientes_admin' or u == 'equipo' %}aria-current="page"{% endif %}>Equipos de cuidado</a>
+          <a href="{% url 'intentos_login' %}" {% if u == 'intentos_login' %}aria-current="page"{% endif %}>Inicios de sesión</a>
+          <a href="{% url 'auditoria' %}" {% if u == 'auditoria' %}aria-current="page"{% endif %}>Auditoría</a>
+        {% endif %}
+      </nav>
+      <div class="cabecera-der">
+        <button class="btn btn-sec btn-chico nav-toggle" type="button" aria-expanded="false" aria-controls="nav-principal">Menú</button>
+        <details class="usuario">
+          <summary aria-label="Menú de cuenta"><span class="inicial" aria-hidden="true">{{ request.user.username|first|upper }}</span><span class="nombre-largo">{{ request.user.get_full_name|default:request.user.username }}</span></summary>
+          <div class="usuario-panel">
+            <div class="rol">{% if rol == 'paciente' %}Paciente{% elif rol == 'cuidador' %}Cuidador{% elif rol == 'medico' %}Personal médico{% elif rol == 'admin' %}Administrador{% else %}Sin rol asignado{% endif %}</div>
+            <a href="{% url 'cuenta' %}">Mi cuenta</a>
+            <a href="{% url 'salir' %}">Cerrar sesión</a>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+  {% endwith %}
+
+  <main class="contenido" id="contenido">
+    {% if messages %}
+      <div class="avisos" role="status">
+        {% for m in messages %}<div class="aviso aviso-{{ m.level_tag }}"><p>{{ m }}</p><button type="button">Cerrar</button></div>{% endfor %}
+      </div>
+    {% endif %}
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="pie">
+    <div class="pie-in">
+      <p>{{ NOMBRE_PROYECTO }} apoya el seguimiento de tu salud y no sustituye la valoración de un profesional.</p>
+      <p>La sesión se cierra tras 30 minutos sin actividad.</p>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
